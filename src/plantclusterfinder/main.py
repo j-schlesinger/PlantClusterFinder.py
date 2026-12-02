@@ -427,6 +427,13 @@ def main(argv: list[str] | None = None) -> None:
             (Default: ".*")
         """,
     )
+    gff3_args.add_argument(
+        "--GFF3DBxref",
+        "-gff3_dbxref",
+        default=".*",
+        metavar="DBNAME",
+        help="""Name of the DB referenced in GFF3 file.""",
+    )
     gff3_override = parser.add_argument_group(
         "GFF3 Parsing Override",
         description="All three must be set to override GFF3 parsing",
@@ -795,21 +802,39 @@ def main(argv: list[str] | None = None) -> None:
         not metabolic_domain_reactions_filename.is_file()
         or not signature_tailoring_filename.is_file()
     ):
-        download_success = download_input_files()
+        if not metabolic_domain_reactions_filename.is_file():
+            log.warning(
+                "Could not find metabolic domain reactions file at %s",
+                metabolic_domain_reactions_filename,
+            )
+        if not signature_tailoring_filename.is_file():
+            log.warning(
+                "Could not find signature tailoring file at %s", signature_tailoring_filename
+            )
         if (
-            not download_success
-            or not metabolic_domain_reactions_filename.is_file()
-            or not signature_tailoring_filename.is_file()
+            metabolic_domain_reactions_filename == rmdc_default
+            and signature_tailoring_filename == sig_tail_default
         ):
+            download_success = download_input_files()
+            if (
+                not download_success
+                or not metabolic_domain_reactions_filename.is_file()
+                or not signature_tailoring_filename.is_file()
+            ):
+                raise Exception(
+                    "Could not download or access ReactionMetabolicDomainClassification"
+                    + f" or scaffold tailoring file {rmdc_default}, {sig_tail_default}"
+                )
+        else:
             raise Exception(
-                "Could not download or access ReactionMetabolicDomainClassification"
-                + " or scaffold tailoring file"
+                "Could not find specified metabolic domain or signature tailoring files."
             )
     dna_fasta_filename = Path(args.DNAFastaFilename)
     annotation_gff3_filename = Path(args.GeneAnnoatationGFF3)
     gff3_gene_attrib = args.GFF3GeneAttribute
     gff3_protein_attrib = args.GFF3ProteinAttribute
     gff3_protein_regex = args.GFF3ProteinRegex
+    gff3_dbxref = args.GFF3DBxref
     ran_gff3_extractor = True
     if args.GeneTranscriptProteinFilename and args.ProteinSequenceFasta and args.GeneLocationTSV:
         gene_transcript_protein_mapping_filename = Path(args.GeneTranscriptProteinFilename)
@@ -827,6 +852,7 @@ def main(argv: list[str] | None = None) -> None:
             gff3_gene_attrib,
             gff3_protein_attrib,
             gff3_protein_regex,
+            gff3_dbxref,
         )
     # Verify Writable
     gene_output_filename = Path(args.gout)

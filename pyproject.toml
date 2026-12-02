@@ -1,6 +1,6 @@
 [project]
 name = "plantclusterfinder"
-version = "2.0.0b"
+version = "2.0.1b"
 description = "Tool to find biosynthetic gene clusters in plants."
 authors = [
   { name = "Jason Schlesinger", email = "jschlesi@nig.ac.jp" },
