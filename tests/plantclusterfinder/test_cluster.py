@@ -296,11 +296,11 @@ def test_compute_background():
     background = compute_background(cluster, gene_location, pl.DataFrame())
 
     assert expected_background.height == background.height
-    ex_grouped = expected_background.group_by("window_size").agg(
-        pl.last("window_occurrence"),
+    ex_grouped = expected_background.group_by("window_size", maintain_order=True).agg(
+        pl.max("window_occurrence"),
     )
     for window in (
-        background.group_by("window_size")
+        background.group_by("window_size", maintain_order=True)
         .agg(
             pl.sum("winzyme_occurrence"),
             pl.sum("winzyme_frequency"),
@@ -312,8 +312,11 @@ def test_compute_background():
             window  # not testing winzyme frequency
         )
         print(size, total_window_occurrence)
+        print(expected_background.filter(pl.col("window_size") == size))
         assert winzyme_occurrence_sum == total_window_occurrence
-        assert total_window_occurrence in (192 - size * 6, 192 - (size + 1) * 6)
+        assert (
+            total_window_occurrence == 192 - (size + 1) * 6
+        )  # in (192 - size * 6, 192 - (size + 1) * 6)
 
         assert total_window_occurrence in (
             ex_grouped.filter(pl.col("window_size") == size)

@@ -470,7 +470,7 @@ def read_mcl_clustering_file(
                 missing_genes = [
                     p for p in prots_in_cluster if len(conversion.map_proteins_to_genes[p])
                 ]
-                _log.error(conversion.map_proteins_to_genes)
+                _log.error("The following genes were missing: %s", conversion.map_proteins_to_genes)
                 raise ValueError(f"Genes are missing for proteins {missing_genes}")
             genes_in_cluster = [x[0] for x in genes_in_cluster]
             if i == 3:
@@ -1340,7 +1340,10 @@ def perform_clustering(
         if cluster_starts_count == 0:
             step_size += 1
             if step_size > maximum_step_size:
-                raise Exception("Step Size exceeds maximum without any enzymes found")
+                raise Exception(
+                    f"Step Size {step_size} exceeds maximum {maximum_step_size}"
+                    + " without any enzymes found"
+                )
             continue
         _log.debug("Found %s cluster starts for step size %d", cluster_starts_count, step_size)
         for i, gene in enumerate(cluster_starts_df.iter_rows()):

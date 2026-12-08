@@ -93,7 +93,7 @@ class GeneLoc(BaseModel):
         self._data = pl.read_csv(
             location_input["file_path"],
             separator="\t",
-            schema_overrides={"Strand": pl.datatypes.String},
+            schema_overrides={"Strand": pl.String},
         )
         if self.data.columns != [
             "Gene Name",
@@ -684,7 +684,15 @@ class GeneLoc(BaseModel):
             )
             prev_end = end
             prev_gene = next_gene
-        pseudochrom_df = pl.DataFrame(pseudochromosome)
+        pseudochrom_schema = {
+            "pchrom_start": pl.UInt64,
+            "pchrom_end": pl.UInt64,
+            "pchromosome name": pl.String,
+            "Old Chromosome Name": pl.String,
+            "pchrom_start_gene": pl.String,
+            "pchrom_end_gene": pl.String,
+        }
+        pseudochrom_df = pl.DataFrame(pseudochromosome, schema=pseudochrom_schema)
         # Add pseudochromosomes to genes which are between the break boundaries
         updated_genes = (
             self.data.join_where(
